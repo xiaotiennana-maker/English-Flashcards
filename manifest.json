@@ -1,0 +1,13 @@
+{
+  "name": "English Cards",
+  "short_name": "English Cards",
+  "start_url": "/English-Flashcards/",
+  "scope": "/English-Flashcards/",
+  "display": "standalone",
+  "background_color": "#f2e8d9",
+  "theme_color": "#f2e8d9",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
