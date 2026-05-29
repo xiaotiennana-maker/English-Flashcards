@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="English Cards"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>English Flashcards</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f2e8d9;color:#2a1e12;min-height:100vh;padding-bottom:40vh}
+button{cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+input,select{font-family:inherit}
+.header{background:#ede0cc;padding:12px 16px 0;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 #d4c0a0}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.app-title{font-size:17px;font-weight:700}
+.header-stats{display:flex;gap:8px;font-size:12px}
+.stat-pill{padding:3px 10px;border-radius:99px;font-weight:600}
+.stat-due{background:#ffe8cc;color:#c47a1a}
+.stat-known{background:#e6f9f0;color:#2aae6e}
+.topics-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.topics-scroll::-webkit-scrollbar{display:none}
+.tp{font-size:13px;padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;color:#667;white-space:nowrap;font-weight:500;flex-shrink:0}
+.tp.on{border-color:transparent;color:#fff}
+.main{padding:16px}
+.mode-bar{display:flex;gap:6px;margin-bottom:10px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mode-btn{flex:1;font-size:12px;font-weight:600;padding:7px 4px;border-radius:9px;border:none;background:transparent;color:#999;text-align:center}
+.mode-btn.on{background:#2ab8c8;color:#fff}
+.filter-row{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
+.filter-btn{font-size:12px;font-weight:600;padding:5px 14px;border-radius:99px;border:1.5px solid #cdd9e8;background:#fff;color:#aaa}
+.filter-btn.on-orange{border-color:#e8855a;background:#fff3ee;color:#e8855a}
+.filter-btn.on-green{border-color:#2aae6e;background:#e6f9f0;color:#2aae6e}
+.prog-wrap{margin-bottom:14px}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-bottom:4px}
+.prog{height:5px;border-radius:99px;background:#dde7f2;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .3s}
+.card{border-radius:24px;box-shadow:0 6px 30px rgba(42,184,200,.12);min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;position:relative;background:#fff;user-select:none;padding:2rem 1.5rem;border:1.5px solid #eee;margin-bottom:14px}
+.card:active{transform:scale(.98)}
+.card-tag{position:absolute;top:14px;left:16px;font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;color:#fff}
+.card-due{position:absolute;top:16px;right:16px;font-size:11px;color:#c47a1a;font-weight:600}
+.fr-text{font-size:46px;font-weight:600;text-align:center;line-height:1.15}
+.pr-text{font-size:15px;color:#aaa;font-style:italic;text-align:center}
+.en-text{font-size:30px;font-weight:500;text-align:center;color:#333}
+.en-small{font-size:15px;color:#bbb;text-align:center}
+.speak-row{display:flex;justify-content:center;margin-bottom:12px}
+.speak-btn{padding:10px 24px;border-radius:99px;border:none;background:#2ab8c8;color:#fff;font-size:22px;box-shadow:0 2px 8px rgba(42,184,200,.4);max-width:160px}
+.speak-btn:active{background:#1c94a4;transform:scale(.93)}
+.sm2-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.sm2-btn{padding:12px 4px;border-radius:14px;border:none;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sm2-btn:active{transform:scale(.94)}
+.sm2-iv{font-size:10px;font-weight:400;opacity:.75;margin-top:2px}
+.btn-again{background:#ffe5e5;color:#e85a2a}
+.btn-hard{background:#fff3e0;color:#e8852a}
+.btn-good{background:#e6f9f0;color:#2aae6e}
+.btn-easy{background:#e8f0ff;color:#2a85e8}
+.nav-row{display:flex;gap:8px;margin-bottom:14px}
+.nav-btn{flex:1;padding:12px;border-radius:14px;border:1.5px solid #e3ecf6;background:#fff;font-size:20px;color:#555}
+.nav-btn:active{background:#f0f4fa}
+.shuf-btn{padding:12px 18px;border-radius:14px;border:1.5px solid #e3ecf6;background:#fff;font-size:20px;color:#aaa}
+.quiz-card{border-radius:24px;box-shadow:0 6px 30px rgba(42,184,200,.12);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;padding:2rem 1.5rem;margin-bottom:14px;border:1.5px solid #eee}
+.quiz-prompt{font-size:22px;font-weight:700;text-align:center}
+.quiz-sub{font-size:14px;color:#aaa;text-align:center}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mc-btn{padding:14px 10px;border-radius:16px;border:1.5px solid #e3ecf6;background:#fff;font-size:15px;font-weight:600;color:#333;text-align:center;line-height:1.3}
+.mc-btn.correct{background:#e6f9f0;border-color:#2aae6e;color:#2aae6e}
+.mc-btn.wrong{background:#ffe5e5;border-color:#e85a2a;color:#e85a2a}
+.quiz-score{display:flex;gap:10px;justify-content:center;font-size:13px;font-weight:600;margin-bottom:10px}
+.qs-r{color:#2aae6e}.qs-w{color:#e85a2a}
+.listen-icon{font-size:64px;cursor:pointer}
+.play-again{padding:6px 18px;border:1.5px solid #e3ecf6;border-radius:99px;background:#fff;font-size:13px;color:#999}
+.box{background:#fff;border-radius:20px;box-shadow:0 2px 12px rgba(42,184,200,.08);padding:14px;margin-bottom:14px;border:1.5px solid #eee}
+.box-title{font-size:13px;font-weight:700;color:#555;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.box-toggle{font-size:12px;color:#2ab8c8;font-weight:600;background:none;border:none;padding:0}
+.field{display:block;width:100%;font-size:15px;padding:10px 12px;border:1.5px solid #eee;border-radius:12px;outline:none;background:#f8f8f8;margin-bottom:8px}
+.field:focus{border-color:#2ab8c8;background:#fff}
+.qa-row{display:flex;gap:6px}
+.qa-select{font-size:13px;padding:10px 6px;border:1.5px solid #eee;border-radius:12px;outline:none;background:#f8f8f8;color:#555;flex:1}
+.qa-add-btn{padding:10px 18px;border-radius:12px;border:none;background:#2ab8c8;color:#fff;font-size:16px;font-weight:700;flex:1}
+.qa-add-btn:active{transform:scale(.93)}
+.qa-msg{font-size:12px;text-align:center;margin-top:6px;font-weight:500}
+.mw-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #e3ecf6;border-radius:12px;background:#f6f9fd;margin-bottom:6px}
+.mw-fr{font-size:14px;font-weight:600;flex:1}
+.mw-en{font-size:13px;color:#888;flex:1}
+.mw-del{background:none;border:none;font-size:16px;color:#ccd;padding:2px 6px}
+.mw-del:active{color:#e85a2a}
+.sec-label{font-size:11px;color:#aaa;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.edit-btn{padding:3px 10px;border-radius:8px;border:1.5px solid #e3ecf6;background:#fff;color:#888;font-size:12px}
+.save-btn{padding:4px 10px;border-radius:8px;border:none;background:#2aae6e;color:#fff;font-weight:700;font-size:13px}
+.cancel-btn{padding:4px 10px;border-radius:8px;border:1.5px solid #e3ecf6;background:#fff;color:#aaa;font-size:13px}
+.restore-pill{font-size:12px;padding:4px 12px;border-radius:99px;font-weight:600;background:#eef2f7;color:#aaa;border:1.5px dashed #cdd9e8;cursor:pointer;margin:2px}
+.done-wrap{text-align:center;padding:60px 20px}
+.done-emoji{font-size:64px;margin-bottom:16px}
+.done-title{font-size:22px;font-weight:700;margin-bottom:8px}
+.done-sub{font-size:14px;color:#aaa;margin-bottom:28px}
+.done-btn{padding:12px 28px;border-radius:14px;border:none;background:#2ab8c8;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px;display:block;width:100%}
+.done-btn2{padding:10px 28px;border-radius:14px;border:1.5px solid #ddd;background:#fff;color:#888;font-size:14px;font-weight:600;display:block;width:100%}
+.example{margin-top:14px;padding-top:14px;border-top:1px solid #eee;width:100%;font-size:15px;color:#5a9aa4;font-style:italic;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect,createElement:h,Fragment}=React;
+
+const BC={"Common":"#2ab8c8","Describing":"#88bbc8","Actions":"#5aae8e","Feelings":"#d49a8a","Work & Study":"#c8a882","Nature":"#96b88a","Social":"#e8855a","My Words":"#2aae6e"};
+const CC=["#2ab8c8","#e8855a","#16a085","#9b2ae8","#e82a7a","#2ab8e8","#e86a2a","#5a8ae8"];
+const gc=(t,ct)=>BC[t]||(CC[ct.indexOf(t)%CC.length]||"#2ab8c8");
+
+const BASE=[
+  {fr:"accomplish",pr:"/əˈkɒm.plɪʃ/",en:"to succeed in doing something",ex:"She accomplished all her goals this year.",t:"Actions"},
+  {fr:"acquire",pr:"/əˈkwaɪər/",en:"to get or obtain something",ex:"He acquired new skills through practice.",t:"Actions"},
+  {fr:"emphasize",pr:"/ˈem.fə.saɪz/",en:"to give special importance to something",ex:"The teacher emphasized the importance of reading.",t:"Actions"},
+  {fr:"establish",pr:"/ɪˈstæb.lɪʃ/",en:"to set up or create something",ex:"They established a new company last year.",t:"Actions"},
+  {fr:"maintain",pr:"/meɪnˈteɪn/",en:"to keep something in good condition",ex:"It's important to maintain a healthy diet.",t:"Actions"},
+  {fr:"obtain",pr:"/əbˈteɪn/",en:"to get something, often with effort",ex:"You need a permit to obtain access.",t:"Actions"},
+  {fr:"pursue",pr:"/pəˈsjuː/",en:"to follow or chase a goal",ex:"She decided to pursue a career in medicine.",t:"Actions"},
+  {fr:"resolve",pr:"/rɪˈzɒlv/",en:"to find a solution to a problem",ex:"They resolved the conflict peacefully.",t:"Actions"},
+  {fr:"abundant",pr:"/əˈbʌn.dənt/",en:"existing in large quantities; plentiful",ex:"The region has abundant natural resources.",t:"Describing"},
+  {fr:"adequate",pr:"/ˈæd.ə.kwət/",en:"enough or satisfactory for a purpose",ex:"The salary is adequate for basic needs.",t:"Describing"},
+  {fr:"complex",pr:"/ˈkɒm.pleks/",en:"having many connected parts; complicated",ex:"This is a complex problem with no easy answer.",t:"Describing"},
+  {fr:"essential",pr:"/ɪˈsen.ʃəl/",en:"absolutely necessary; extremely important",ex:"Water is essential for life.",t:"Describing"},
+  {fr:"obvious",pr:"/ˈɒb.vi.əs/",en:"easy to see or understand; clear",ex:"It was obvious that she was tired.",t:"Describing"},
+  {fr:"reliable",pr:"/rɪˈlaɪ.ə.bəl/",en:"able to be trusted or depended on",ex:"He is a reliable employee who is never late.",t:"Describing"},
+  {fr:"significant",pr:"/sɪɡˈnɪf.ɪ.kənt/",en:"important or large enough to have an effect",ex:"There was a significant increase in sales.",t:"Describing"},
+  {fr:"sufficient",pr:"/səˈfɪʃ.ənt/",en:"as much as is needed; enough",ex:"We have sufficient food for the week.",t:"Describing"},
+  {fr:"anxious",pr:"/ˈæŋk.ʃəs/",en:"feeling worried or nervous",ex:"She felt anxious before the interview.",t:"Feelings"},
+  {fr:"confident",pr:"/ˈkɒn.fɪ.dənt/",en:"feeling sure about your abilities",ex:"He felt confident about passing the exam.",t:"Feelings"},
+  {fr:"content",pr:"/kənˈtent/",en:"happy and satisfied",ex:"She felt content with her simple life.",t:"Feelings"},
+  {fr:"frustrated",pr:"/frʌsˈtreɪ.tɪd/",en:"annoyed because you cannot achieve something",ex:"He was frustrated by the slow progress.",t:"Feelings"},
+  {fr:"grateful",pr:"/ˈɡreɪt.fəl/",en:"feeling thankful for something",ex:"I am grateful for your help.",t:"Feelings"},
+  {fr:"reluctant",pr:"/rɪˈlʌk.tənt/",en:"unwilling and hesitant to do something",ex:"She was reluctant to leave her home.",t:"Feelings"},
+  {fr:"deadline",pr:"/ˈded.laɪn/",en:"a time by which something must be finished",ex:"The deadline for the report is Friday.",t:"Work & Study"},
+  {fr:"colleague",pr:"/ˈkɒl.iːɡ/",en:"a person you work with",ex:"My colleague helped me finish the project.",t:"Work & Study"},
+  {fr:"schedule",pr:"/ˈʃed.juːl/",en:"a plan of activities and times",ex:"My schedule is full this week.",t:"Work & Study"},
+  {fr:"efficient",pr:"/ɪˈfɪʃ.ənt/",en:"working well without wasting time or energy",ex:"The new system is much more efficient.",t:"Work & Study"},
+  {fr:"productive",pr:"/prəˈdʌk.tɪv/",en:"achieving a lot; getting good results",ex:"I had a very productive morning.",t:"Work & Study"},
+  {fr:"opportunity",pr:"/ˌɒp.əˈtjuː.nə.ti/",en:"a chance to do something good",ex:"This job is a great opportunity for growth.",t:"Work & Study"},
+  {fr:"landscape",pr:"/ˈlænd.skeɪp/",en:"a large area of countryside scenery",ex:"The mountain landscape was breathtaking.",t:"Nature"},
+  {fr:"climate",pr:"/ˈklaɪ.mət/",en:"the typical weather of an area",ex:"The climate here is warm and humid.",t:"Nature"},
+  {fr:"species",pr:"/ˈspiː.ʃiːz/",en:"a group of similar living things",ex:"This forest has many rare species.",t:"Nature"},
+  {fr:"environment",pr:"/ɪnˈvaɪ.rən.mənt/",en:"the natural world around us",ex:"We must protect the environment.",t:"Nature"},
+  {fr:"appreciate",pr:"/əˈpriː.ʃi.eɪt/",en:"to recognize the value of something",ex:"I appreciate everything you've done.",t:"Social"},
+  {fr:"apologize",pr:"/əˈpɒl.ə.dʒaɪz/",en:"to say sorry for something",ex:"He apologized for being late.",t:"Social"},
+  {fr:"recommend",pr:"/ˌrek.əˈmend/",en:"to suggest something as good",ex:"I recommend this restaurant to everyone.",t:"Social"},
+  {fr:"introduce",pr:"/ˌɪn.trəˈdjuːs/",en:"to make people known to each other",ex:"Let me introduce you to my friend.",t:"Social"},
+  {fr:"persuade",pr:"/pəˈsweɪd/",en:"to make someone agree by giving reasons",ex:"She persuaded him to change his mind.",t:"Social"},
+  {fr:"available",pr:"/əˈveɪ.lə.bəl/",en:"able to be used or obtained",ex:"Tickets are available online.",t:"Common"},
+  {fr:"consider",pr:"/kənˈsɪd.ər/",en:"to think about something carefully",ex:"Please consider my suggestion.",t:"Common"},
+  {fr:"determine",pr:"/dɪˈtɜː.mɪn/",en:"to decide or find out something",ex:"Tests will determine the cause.",t:"Common"},
+  {fr:"observe",pr:"/əbˈzɜːv/",en:"to watch something carefully",ex:"Scientists observe the stars at night.",t:"Common"},
+  {fr:"require",pr:"/rɪˈkwaɪər/",en:"to need something",ex:"This job requires patience.",t:"Common"},
+  {fr:"benefit",pr:"/ˈben.ɪ.fɪt/",en:"an advantage or helpful effect",ex:"Exercise has many health benefits.",t:"Common"},
+];
+
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const todayN=()=>Math.floor(Date.now()/86400000);
+const initSR=()=>({ease:2.5,interval:0,rep:0,due:todayN()});
+const sm2=(sr,q)=>{
+  let{ease,interval,rep}=sr;
+  if(q===0){rep=0;interval=1;ease=Math.max(1.3,ease-.2);}
+  else if(q===1){interval=Math.max(1,Math.round(interval*1.2));ease=Math.max(1.3,ease-.15);}
+  else if(q===2){interval=rep===0?1:rep===1?6:Math.round(interval*ease);rep++;ease=Math.max(1.3,ease);}
+  else{interval=rep===0?4:rep===1?10:Math.round(interval*ease*1.3);rep++;ease=Math.min(3.5,ease+.15);}
+  return{ease,interval,rep,due:todayN()+Math.max(1,interval)};
+};
+const ivLbl=(sr,q)=>{const d=sm2(sr,q).interval;return d<7?d+"d":d<30?Math.round(d/7)+"w":Math.round(d/30)+"mo";};
+const getSR=fr=>{const m=lsGet("en2-sr",{});return m[fr]||initSR();};
+const saveSR=(fr,sr)=>{const m=lsGet("en2-sr",{});m[fr]=sr;lsSet("en2-sr",m);};
+const shuf=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;};
+const speak=t=>{if(!window.speechSynthesis)return;window.speechSynthesis.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;window.speechSynthesis.speak(u);},50);};
+
+function EditWordForm({word, topics, onSave, onCancel}){
+  const [fr,setFr]=useState(word.fr);
+  const [pr,setPr]=useState(word.pr||"");
+  const [en,setEn]=useState(word.en);
+  const [ex,setEx]=useState(word.ex||"");
+  const [t,setT]=useState(word.t||"My Words");
+  return h("div",{style:{background:"#eef8fa",border:"1.5px solid #2ab8c8",borderRadius:12,padding:10,marginBottom:6}},
+    h("input",{className:"field",style:{marginBottom:6},placeholder:"Word",value:fr,onChange:e=>setFr(e.target.value)}),
+    h("input",{className:"field",style:{marginBottom:6},placeholder:"Pronunciation",value:pr,onChange:e=>setPr(e.target.value)}),
+    h("input",{className:"field",style:{marginBottom:6},placeholder:"Meaning",value:en,onChange:e=>setEn(e.target.value)}),
+    h("input",{className:"field",style:{marginBottom:6},placeholder:"Example sentence",value:ex,onChange:e=>setEx(e.target.value)}),
+    h("div",{className:"qa-row"},
+      h("select",{className:"qa-select",style:{flex:2},value:t,onChange:e=>setT(e.target.value)},topics.map(tp=>h("option",{key:tp,value:tp},tp))),
+      h("button",{className:"save-btn",style:{flex:1,padding:"8px"},onClick:()=>{if(fr.trim()&&en.trim())onSave({fr:fr.trim(),pr:pr.trim(),en:en.trim(),ex:ex.trim(),t});}},"✓ Save"),
+      h("button",{className:"cancel-btn",style:{flex:1,padding:"8px"},onClick:onCancel},"✕")
+    )
+  );
+}
+
+function AddWordForm({topics, onAdd}){
+  const [fr,setFr]=useState("");
+  const [pr,setPr]=useState("");
+  const [en,setEn]=useState("");
+  const [ex,setEx]=useState("");
+  const [t,setT]=useState(topics[0]||"My Words");
+  const [msg,setMsg]=useState("");
+  const submit=()=>{
+    if(!fr.trim()||!en.trim()){setMsg("⚠️ Word & meaning required");setTimeout(()=>setMsg(""),2000);return;}
+    onAdd({fr:fr.trim(),pr:pr.trim(),en:en.trim(),ex:ex.trim(),t});
+    setFr("");setPr("");setEn("");setEx("");
+    setMsg("✅ Added!");setTimeout(()=>setMsg(""),2000);
+  };
+  return h("div",{className:"box"},
+    h("div",{className:"box-title"},"➕ Add a word"),
+    h("input",{className:"field",placeholder:"📝 Word *",value:fr,onChange:e=>setFr(e.target.value),onKeyDown:e=>{if(e.key==="Enter")submit();}}),
+    h("input",{className:"field",placeholder:"🔊 Pronunciation (optional)",value:pr,onChange:e=>setPr(e.target.value),onKeyDown:e=>{if(e.key==="Enter")submit();}}),
+    h("input",{className:"field",placeholder:"💡 Meaning *",value:en,onChange:e=>setEn(e.target.value),onKeyDown:e=>{if(e.key==="Enter")submit();}}),
+    h("input",{className:"field",placeholder:"✏️ Example sentence (optional)",value:ex,onChange:e=>setEx(e.target.value),onKeyDown:e=>{if(e.key==="Enter")submit();}}),
+    h("div",{className:"qa-row"},
+      h("select",{className:"qa-select",value:t,onChange:e=>setT(e.target.value)},topics.map(tp=>h("option",{key:tp,value:tp},tp))),
+      h("button",{className:"qa-add-btn",onClick:submit},"➕ Add")
+    ),
+    msg&&h("div",{className:"qa-msg",style:{color:msg.includes("✅")?"#2aae6e":"#e85a2a"}},msg)
+  );
+}
+
+function TopicManager({ct,setCt,hb,setHb,cw,setCw,topic,setTopic,color}){
+  const [open,setOpen]=useState(false);
+  const [newN,setNewN]=useState("");
+  const [editI,setEditI]=useState(null);
+  const [editV,setEditV]=useState("");
+  const [msg,setMsg]=useState(null);
+  const flash=(txt,ok=true)=>{setMsg({txt,ok});setTimeout(()=>setMsg(null),2000);};
+  const actB=Object.keys(BC).filter(t=>!hb.includes(t));
+  const remB=Object.keys(BC).filter(t=>hb.includes(t));
+  const addT=()=>{const n=newN.trim();if(!n)return;if(ct.includes(n)||BC[n])return flash("Already exists",false);setCt(p=>[...p,n]);setNewN("");flash('"'+n+'" added');};
+  const startE=i=>{setEditI(i);setEditV(ct[i]);};
+  const saveE=i=>{
+    const n=editV.trim(),old=ct[i];
+    if(!n||n===old){setEditI(null);return;}
+    if(ct.includes(n)||BC[n])return flash("Name taken",false);
+    setCw(w=>w.map(c=>c.t===old?{...c,t:n}:c));
+    setCt(p=>p.map((v,j)=>j===i?n:v));
+    if(topic===old)setTopic(n);
+    setEditI(null);flash("Renamed");
+  };
+  const delC=i=>{const name=ct[i];setCw(w=>w.map(c=>c.t===name?{...c,t:"My Words"}:c));setCt(p=>p.filter((_,j)=>j!==i));if(topic===name)setTopic("All");flash('"'+name+'" deleted');};
+  const delB=t=>{setHb(p=>[...p,t]);if(topic===t)setTopic("All");flash('"'+t+'" removed');};
+  const restB=t=>{setHb(p=>p.filter(x=>x!==t));flash('"'+t+'" restored');};
+  return h("div",{className:"box"},
+    h("div",{className:"box-title"},"🗂 Topics",h("button",{className:"box-toggle",onClick:()=>setOpen(s=>!s)},open?"Hide":"Manage")),
+    open&&h(Fragment,null,
+      h("div",{className:"sec-label"},"Built-in"),
+      actB.map(t=>h("div",{key:t,className:"mw-row"},
+        h("div",{className:"dot",style:{background:color(t)}}),
+        h("span",{className:"mw-fr",style:{fontWeight:500}},t),
+        h("span",{style:{fontSize:11,color:"#ccc"}},BASE.filter(c=>c.t===t).length+" cards"),
+        h("button",{className:"mw-del",onClick:()=>delB(t)},"🗑")
+      )),
+      remB.length>0&&h(Fragment,null,
+        h("div",{className:"sec-label",style:{marginTop:8}},"Removed — tap to restore"),
+        h("div",{style:{display:"flex",flexWrap:"wrap"}},remB.map(t=>h("button",{key:t,className:"restore-pill",onClick:()=>restB(t)},"↩ "+t)))
+      ),
+      h("div",{className:"sec-label",style:{marginTop:8}},"My Topics"),
+      ct.length===0
+        ?h("div",{style:{fontSize:13,color:"#bbb",padding:"8px 0"}},"No custom topics yet")
+        :ct.map((t,i)=>h("div",{key:t,className:"mw-row"},
+          editI===i
+            ?h(Fragment,null,
+              h("input",{className:"field",style:{flex:1,marginBottom:0,fontSize:14,padding:"4px 8px"},autoFocus:true,value:editV,onChange:e=>setEditV(e.target.value),onKeyDown:e=>{if(e.key==="Enter")saveE(i);if(e.key==="Escape")setEditI(null);}}),
+              h("button",{className:"save-btn",onClick:()=>saveE(i)},"✓"),
+              h("button",{className:"cancel-btn",onClick:()=>setEditI(null)},"✕")
+            )
+            :h(Fragment,null,
+              h("div",{className:"dot",style:{background:color(t)}}),
+              h("span",{className:"mw-fr",style:{fontWeight:500}},t),
+              h("span",{style:{fontSize:11,color:"#ccc"}},cw.filter(c=>c.t===t).length+" words"),
+              h("button",{className:"edit-btn",onClick:()=>startE(i)},"✏️"),
+              h("button",{className:"mw-del",onClick:()=>delC(i)},"🗑")
+            )
+        )),
+      h("div",{className:"qa-row",style:{marginTop:8}},
+        h("input",{className:"qa-select",style:{flex:2,fontSize:14,padding:"10px 12px"},placeholder:"New topic name…",value:newN,onChange:e=>setNewN(e.target.value),onKeyDown:e=>{if(e.key==="Enter")addT();}}),
+        h("button",{className:"qa-add-btn",onClick:addT},"➕")
+      ),
+      msg&&h("div",{className:"qa-msg",style:{color:msg.ok?"#2aae6e":"#e85a2a"}},msg.txt)
+    )
+  );
+}
+
+function App(){
+  const [cw,setCw]=useState(()=>lsGet("en2-words",[]));
+  const [ct,setCt]=useState(()=>lsGet("en2-custom-topics",[]));
+  const [hb,setHb]=useState(()=>lsGet("en2-hidden-builtin",[]));
+  const [topic,setTopic]=useState("All");
+  const [mode,setMode]=useState("flash");
+  const [skipKnown,setSkipKnown]=useState(false);
+  const [onlyKnown,setOnlyKnown]=useState(false);
+  const [deck,setDeck]=useState([]);
+  const [idx,setIdx]=useState(0);
+  const [flipped,setFlipped]=useState(false);
+  const [showMW,setShowMW]=useState(false);
+  const [editMW,setEditMW]=useState(null);
+  const [choices,setChoices]=useState([]);
+  const [lChoices,setLChoices]=useState([]);
+  const [chosen,setChosen]=useState(null);
+  const [lRevealed,setLRevealed]=useState(false);
+  const [score,setScore]=useState({r:0,w:0});
+
+  useEffect(()=>lsSet("en2-words",cw),[cw]);
+  useEffect(()=>lsSet("en2-custom-topics",ct),[ct]);
+  useEffect(()=>lsSet("en2-hidden-builtin",hb),[hb]);
+
+  const color=t=>gc(t,ct);
+  const allCards=[...BASE,...cw].map(c=>hb.includes(c.t)&&BC[c.t]?{...c,t:"My Words"}:c);
+  const pills=["All",...Object.keys(BC).filter(t=>!hb.includes(t)&&allCards.some(c=>c.t===t)),...ct.filter(t=>allCards.some(c=>c.t===t))];
+  const ddTopics=[...Object.keys(BC).filter(t=>!hb.includes(t)),...ct];
+  const dueCount=allCards.filter(c=>getSR(c.fr).due<=todayN()).length;
+
+  const buildDeck=(t,ac,sk,ok)=>{
+    let pool=t==="All"?[...ac]:ac.filter(c=>c.t===t);
+    if(sk) pool=pool.filter(c=>{const sr=getSR(c.fr);return sr.rep===0||sr.due<=todayN();});
+    else if(ok) pool=pool.filter(c=>{const sr=getSR(c.fr);return sr.rep>0&&sr.due>todayN();});
+    return [...shuf(pool.filter(c=>getSR(c.fr).due<=todayN())),...shuf(pool.filter(c=>getSR(c.fr).due>todayN()))];
+  };
+
+  useEffect(()=>{
+    setDeck(buildDeck(topic,allCards,skipKnown,onlyKnown));
+    setIdx(0);setFlipped(false);setChosen(null);setLRevealed(false);
+  },[topic,cw,hb,ct,skipKnown,onlyKnown]);
+
+  const card=deck[idx];
+  const sr=card?getSR(card.fr):initSR();
+  const topColor=color(topic==="All"?"Common":topic);
+  const prog=deck.length?Math.round(idx/deck.length*100):0;
+  const isDue=card&&getSR(card.fr).due<=todayN();
+
+  const advance=correct=>{
+    setFlipped(false);setChosen(null);setLRevealed(false);
+    if(correct){
+      const nd=deck.filter((_,i)=>i!==idx);
+      setDeck(nd);setIdx(i=>Math.min(i,Math.max(nd.length-1,0)));
+    } else {
+      const nd=[...deck.filter((_,i)=>i!==idx),card];
+      setDeck(nd);setIdx(Math.min(idx,nd.length-1));
+    }
+  };
+
+  const rate=q=>{if(!card)return;saveSR(card.fr,sm2(getSR(card.fr),q));advance(q>=2);};
+
+  const mkCh=(c,pool,field)=>{
+    if(!c)return[];
+    const full=pool.length<4?allCards:pool;
+    return shuf([c[field],...shuf(full.filter(x=>x.fr!==c.fr)).slice(0,3).map(x=>x[field])]);
+  };
+
+  useEffect(()=>{
+    if(!card)return;
+    const pool=topic==="All"?allCards:allCards.filter(c=>c.t===topic);
+    if(mode==="mc-fe"||mode==="mc-ef") setChoices(mkCh(card,pool,mode==="mc-fe"?"en":"fr"));
+    if(mode==="listen") setLChoices(mkCh(card,pool,"fr"));
+    setChosen(null);setLRevealed(false);
+  },[idx,mode,card]);
+
+  const pick=c=>{
+    if(chosen!==null)return;
+    const correct=mode==="mc-fe"?card.en:card.fr;
+    const ok=c===correct;
+    setChosen(c);
+    setScore(s=>ok?{...s,r:s.r+1}:{...s,w:s.w+1});
+    setTimeout(()=>advance(ok),800);
+  };
+
+  const Header=h("div",{className:"header"},
+    h("div",{className:"header-top"},
+      h("div",{className:"app-title"},"📘 English Cards"),
+      h("div",{className:"header-stats"},
+        dueCount>0&&h("div",{className:"stat-pill stat-due"},dueCount+" due"),
+        h("div",{className:"stat-pill stat-known"},allCards.length+" cards")
+      )
+    ),
+    h("div",{className:"topics-scroll"},
+      pills.map(t=>h("button",{key:t,className:"tp"+(topic===t?" on":""),style:topic===t?{background:color(t)}:{},onClick:()=>setTopic(t)},t))
+    )
+  );
+
+  const MyWords=cw.length>0?h("div",{className:"box"},
+    h("div",{className:"box-title"},"📝 My Words ("+cw.length+")",h("button",{className:"box-toggle",onClick:()=>setShowMW(s=>!s)},showMW?"Hide":"Show")),
+    showMW&&cw.map((w,i)=>
+      editMW===i
+        ? h(EditWordForm,{key:i,word:w,topics:ddTopics,onSave:u=>{setCw(p=>p.map((x,j)=>j===i?u:x));setEditMW(null);},onCancel:()=>setEditMW(null)})
+        : h("div",{key:i,className:"mw-row"},
+            h("span",{className:"mw-fr"},w.fr),
+            h("span",{className:"mw-en"},w.en),
+            h("span",{style:{fontSize:11,color:"#ccc",flex:1}},w.t),
+            h("button",{className:"edit-btn",style:{marginRight:4},onClick:()=>setEditMW(i)},"✏️"),
+            h("button",{className:"mw-del",onClick:()=>{setCw(p=>p.filter((_,j)=>j!==i));if(editMW===i)setEditMW(null);}},"🗑")
+          )
+    )
+  ):null;
+
+  const TM=h(TopicManager,{ct,setCt,hb,setHb,cw,setCw,topic,setTopic,color});
+  const AW=h(AddWordForm,{topics:ddTopics,onAdd:w=>setCw(p=>[...p,w])});
+
+  if(deck.length===0){
+    const pool=topic==="All"?allCards:allCards.filter(c=>c.t===topic);
+    const weak=pool.filter(c=>{const sr=getSR(c.fr);return sr.rep===0||sr.due<=todayN();});
+    const known=pool.filter(c=>{const sr=getSR(c.fr);return sr.rep>0&&sr.due>todayN();});
+    return h(Fragment,null,Header,
+      h("div",{className:"main"},
+        h("div",{className:"done-wrap"},
+          h("div",{className:"done-emoji"},"🎉"),
+          h("div",{className:"done-title"},"All done!"),
+          h("div",{className:"done-sub"},"Great session. Come back tomorrow for your next review."),
+          weak.length>0&&h("button",{className:"done-btn",onClick:()=>{setDeck(shuf(weak));setIdx(0);}},"Practice weak words ("+weak.length+")"),
+          known.length>0&&h("button",{className:"done-btn2",onClick:()=>{setDeck(shuf(known));setIdx(0);}},"Review known words ("+known.length+")")
+        ),
+        AW,MyWords,TM
+      )
+    );
+  }
+
+  return h(Fragment,null,
+    Header,
+    h("div",{className:"main"},
+      h("div",{className:"mode-bar"},
+        [["flash","🃏 Flash"],["mc-fe","Word→Mean"],["mc-ef","Mean→Word"],["listen","🎧 Listen"]].map(([m,l])=>
+          h("button",{key:m,className:"mode-btn"+(mode===m?" on":""),onClick:()=>{setMode(m);setScore({r:0,w:0})}},l)
+        )
+      ),
+      h("div",{className:"filter-row"},
+        h("button",{className:"filter-btn"+(skipKnown?" on-orange":""),onClick:()=>{setSkipKnown(s=>!s);if(!skipKnown)setOnlyKnown(false);}},(skipKnown?"✓ ":"")+"Skip known"),
+        h("button",{className:"filter-btn"+(onlyKnown?" on-green":""),onClick:()=>{setOnlyKnown(s=>!s);if(!onlyKnown)setSkipKnown(false);}},(onlyKnown?"✓ ":"")+"Review known")
+      ),
+      h("div",{className:"prog-wrap"},
+        h("div",{className:"prog-labels"},h("span",null,(idx+1)+" / "+deck.length),h("span",{style:{color:topColor}},prog+"%")),
+        h("div",{className:"prog"},h("div",{className:"prog-fill",style:{width:prog+"%",background:topColor}}))
+      ),
+
+      mode==="flash"&&h(Fragment,null,
+        h("div",{className:"card",onClick:()=>setFlipped(f=>!f)},
+          h("div",{className:"card-tag",style:{background:color(card.t)}},card.t),
+          isDue&&h("div",{className:"card-due"},"due"),
+          !flipped&&h(Fragment,null,
+            h("div",{className:"fr-text"},card.fr),
+            card.pr&&h("div",{className:"pr-text"},card.pr)
+          ),
+          flipped&&h(Fragment,null,
+            h("div",{className:"en-small"},card.fr),
+            h("div",{style:{fontSize:11,color:"#bbb",marginBottom:4}},"Meaning"),
+            h("div",{className:"en-text"},card.en),
+            card.ex&&h("div",{className:"example"},"\u201C"+card.ex+"\u201D")
+          )
+        ),
+        h("div",{className:"speak-row"},h("button",{className:"speak-btn",onClick:e=>{e.stopPropagation();speak(card.fr);}},"🔊")),
+        flipped
+          ?h("div",{className:"sm2-row"},
+            [["Again","btn-again",0],["Hard","btn-hard",1],["Good","btn-good",2],["Easy","btn-easy",3]].map(([l,cls,q])=>
+              h("button",{key:q,className:"sm2-btn "+cls,onClick:()=>rate(q)},l,h("span",{className:"sm2-iv"},ivLbl(sr,q)))
+            )
+          )
+          :h("div",{className:"nav-row"},
+            h("button",{className:"nav-btn",onClick:()=>{setFlipped(false);setIdx(i=>(i-1+deck.length)%deck.length);}},"←"),
+            h("button",{className:"nav-btn",onClick:()=>{setFlipped(false);setIdx(i=>(i+1)%deck.length);}},"→"),
+            h("button",{className:"shuf-btn",onClick:()=>{setDeck(buildDeck(topic,allCards,skipKnown,onlyKnown));setIdx(0);}},"⇌")
+          )
+      ),
+
+      (mode==="mc-fe"||mode==="mc-ef")&&h(Fragment,null,
+        h("div",{className:"quiz-card"},
+          h("div",{className:"quiz-sub"},mode==="mc-fe"?"What does this mean?":"Which word means..."),
+          h("div",{className:"quiz-prompt"},mode==="mc-fe"?card.fr:card.en),
+          mode==="mc-fe"&&card.pr&&h("div",{className:"pr-text"},card.pr),
+          mode==="mc-fe"&&h("button",{className:"speak-btn",style:{padding:"8px 20px",fontSize:18},onClick:()=>speak(card.fr)},"🔊")
+        ),
+        h("div",{className:"quiz-score"},h("span",{className:"qs-r"},"✓ "+score.r),h("span",{className:"qs-w"},"✗ "+score.w)),
+        h("div",{className:"mc-grid"},choices.map((c,i)=>{
+          const correct=mode==="mc-fe"?card.en:card.fr;
+          let cls="mc-btn";
+          if(chosen!==null){if(c===correct)cls+=" correct";else if(c===chosen)cls+=" wrong";}
+          return h("button",{key:i,className:cls,onClick:()=>pick(c)},c);
+        }))
+      ),
+
+      mode==="listen"&&h(Fragment,null,
+        h("div",{className:"quiz-card"},
+          h("div",{className:"quiz-sub"},"Listen and pick the word"),
+          h("div",{className:"listen-icon",onClick:()=>speak(card.fr)},"🔊"),
+          h("button",{className:"play-again",onClick:()=>speak(card.fr)},"Play again")
+        ),
+        h("div",{className:"quiz-score"},h("span",{className:"qs-r"},"✓ "+score.r),h("span",{className:"qs-w"},"✗ "+score.w)),
+        h("div",{className:"mc-grid"},lChoices.map((c,i)=>{
+          let cls="mc-btn";
+          if(lRevealed){if(c===card.fr)cls+=" correct";else if(c===chosen)cls+=" wrong";}
+          return h("button",{key:i,className:cls,onClick:()=>{
+            if(lRevealed)return;
+            const ok=c===card.fr;
+            setChosen(c);setLRevealed(true);
+            setScore(s=>ok?{...s,r:s.r+1}:{...s,w:s.w+1});
+            setTimeout(()=>advance(ok),800);
+          }},c);
+        }))
+      ),
+
+      AW,MyWords,TM
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
